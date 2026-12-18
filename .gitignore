@@ -14,3 +14,4 @@ venv/
 .ipynb_checkpoints/
 .DS_Store
 bosch project explanation aryan mishra.mov
+report/bosch_fault_detection_report.tex
