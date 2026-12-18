@@ -5,7 +5,7 @@ This project uses historical Bosch production-line measurements to rank manufact
 ## Report and demo
 
 - [Project report](report/bosch_fault_detection_report.pdf) covers data preparation, methods, results, and limitations.
-- [Inspection dashboard](docs/index.html) is a standalone HTML file. Open it in a browser and move the inspection budget slider to compare Run 2 XGBoost against random inspection at the same budget.
+- [Live inspection dashboard](https://aryanwise.github.io/bosch-fault-detection/) lets you move the inspection budget slider to compare Run 2 XGBoost against random inspection at the same budget. Its source is [docs/index.html](docs/index.html).
 - [Run 2 metrics](outputs/metrics/evaluation_summary_2.json) and [precision–recall curves](outputs/figures/pr_curves_2.png) show the model comparisons.
 - The [Run 1 notebook](notebooks/bosch_fault_detection_training.ipynb) records the original Colab training run. Use the commands below to rerun the updated pipeline locally.
 
