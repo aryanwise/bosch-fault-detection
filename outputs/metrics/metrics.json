@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "n_features": 49,
+    "train_rows": 946997,
+    "val_rows": 236750,
+    "train_positives": 5915,
+    "val_positives": 964,
+    "scale_pos_weight": 159.10092983939137
+  },
+  "logreg_baseline": {
+    "pr_auc": 0.004841741563552063,
+    "best_threshold": 0.81,
+    "best_mcc": 0.010043435452449897
+  },
+  "lightgbm": {
+    "pr_auc": 0.010396080910899854,
+    "best_threshold": 0.72,
+    "best_mcc": 0.07238565471033007,
+    "best_iteration": 1
+  },
+  "xgboost": {
+    "pr_auc": 0.019742157204136895,
+    "best_threshold": 0.59,
+    "best_mcc": 0.08743309889316297,
+    "best_iteration": 159
+  }
+}

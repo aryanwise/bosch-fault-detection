@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bosch Fault Detection | Inspection Simulator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5f0;
+      --white: #fff;
+      --ink: #142c2a;
+      --muted: #506460;
+      --rule: #dce4df;
+      --model: #00786a;
+      --random: #9c571b;
+      --surface: #e8f4ef;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, p, figure, dl, dd { margin: 0; }
+    a { color: #006f62; text-underline-offset: .2em; }
+    .deck { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 46px 0 32px; }
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+    .eyebrow {
+      color: var(--model);
+      font-size: .73rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: .25rem 0 .45rem;
+      font-size: clamp(2.2rem, 5vw, 3.75rem);
+      line-height: 1.03;
+      letter-spacing: -.055em;
+    }
+    .subtitle { color: var(--muted); font-size: clamp(.95rem, 2vw, 1.085rem); }
+    .sample {
+      display: flex;
+      gap: 18px;
+      flex-shrink: 0;
+      padding: 6px 0 6px 18px;
+      border-left: 1px solid #bacbc3;
+    }
+    .sample strong { display: block; font-size: 1.35rem; letter-spacing: -.045em; }
+    .sample span { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+    .budget {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr);
+      align-items: center;
+      gap: 24px;
+      background: #153a34;
+      color: #fff;
+      border-radius: 16px;
+      padding: 19px 25px 21px;
+      margin-bottom: 16px;
+    }
+    .budget label { display: block; font-size: .85rem; font-weight: 650; color: #d0e7e0; }
+    .budget output { display: inline-block; font-size: 2rem; font-weight: 700; letter-spacing: -.05em; }
+    .budget .parts { color: #d0e7e0; font-size: .85rem; margin-left: .4rem; white-space: nowrap; }
+    .range-labels { display: flex; justify-content: space-between; color: #d0e7e0; font-size: .74rem; }
+    input[type="range"] {
+      width: 100%;
+      height: 34px;
+      margin: 0;
+      display: block;
+      accent-color: #80dbc2;
+      cursor: pointer;
+    }
+    input[type="range"]:focus-visible { outline: 2px solid #adefdc; outline-offset: 3px; border-radius: 4px; }
+    .comparison { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(220px, 1fr); gap: 16px; }
+    .chart, .results { background: var(--white); border: 1px solid var(--rule); border-radius: 16px; }
+    .chart { min-width: 0; padding: 22px 24px 12px; }
+    .chart-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px 20px; }
+    h2 { font-size: 1.15rem; line-height: 1.25; letter-spacing: -.025em; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .78rem; color: var(--muted); }
+    .key { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+    .key::before { content: ""; width: 16px; border-top: 3px solid var(--model); }
+    .key.random::before { border-top: 2px dashed var(--random); }
+    canvas { display: block; width: 100%; height: 320px; margin-top: 12px; }
+    .results { display: flex; flex-direction: column; padding: 22px; }
+    .results h2 { margin-bottom: 14px; }
+    .stats { display: grid; gap: 13px; }
+    .stat { border-radius: 10px; padding: 10px 14px 12px; }
+    .stat.model { background: var(--surface); color: #005c50; }
+    .stat.random { background: #faf2e7; color: #814612; }
+    .stat dt { font-size: .79rem; font-weight: 650; }
+    .stat dd { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; font-weight: 700; letter-spacing: -.055em; }
+    .stat span { display: block; font-size: .75rem; margin-top: 4px; }
+    .misses {
+      margin-top: auto;
+      padding-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      color: var(--muted);
+      font-size: .79rem;
+    }
+    .misses strong { color: var(--ink); font-size: 1.1rem; }
+    footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 16px; font-size: .79rem; color: var(--muted); }
+    .sample strong, output, .parts, dd, .misses strong { font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 760px) {
+      .hero { display: block; }
+      .sample { padding: 0; margin-top: 14px; border: 0; }
+      .comparison { grid-template-columns: minmax(0, 1fr); }
+      .results { grid-row: 1; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    }
+
+    @media (max-width: 520px) {
+      .deck { width: calc(100% - 28px); padding-top: 24px; }
+      .budget { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 15px 16px; }
+      .chart, .results { padding: 16px; }
+      canvas { height: 265px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Inspection simulator</p>
+        <h1>Bosch fault detection</h1>
+        <p class="subtitle">How many defects can we find with the same inspection budget?</p>
+      </div>
+      <div class="sample" aria-label="Validation sample">
+        <div><strong id="sample-size"></strong><span>Validation parts</span></div>
+        <div><strong id="defect-total"></strong><span>Recorded defects</span></div>
+      </div>
+    </header>
+
+    <section class="budget" aria-labelledby="budget-label">
+      <div>
+        <label id="budget-label" for="budget">Inspection budget</label>
+        <output id="budget-value" for="budget">1.0%</output>
+        <span class="parts"><span id="inspected"></span> parts inspected</span>
+      </div>
+      <div>
+        <input id="budget" type="range" min="0" max="10" step="0.1" value="1">
+        <div class="range-labels" aria-hidden="true"><span>0%</span><span>5%</span><span>10%</span></div>
+      </div>
+    </section>
+
+    <div class="comparison">
+      <figure class="chart">
+        <figcaption class="chart-head">
+          <h2>Cumulative defects found</h2>
+          <div class="legend">
+            <span class="key">XGBoost</span>
+            <span class="key random">Random inspection (expected)</span>
+          </div>
+        </figcaption>
+        <canvas id="chart" role="img" aria-label="Line chart of defects found as the percentage of inspected parts increases. The selected values are listed under results at this budget."></canvas>
+      </figure>
+
+      <section class="results" aria-labelledby="result-heading" aria-live="polite">
+        <h2 id="result-heading">Results at this budget</h2>
+        <dl class="stats">
+          <div class="stat model">
+            <dt>XGBoost</dt>
+            <dd id="model-found"></dd>
+            <span id="model-recall"></span>
+          </div>
+          <div class="stat random">
+            <dt>Random inspection</dt>
+            <dd id="random-found"></dd>
+            <span>Expected defects found</span>
+          </div>
+        </dl>
+        <p class="misses">Defects missed by XGBoost <strong id="model-missed"></strong></p>
+      </section>
+    </div>
+
+    <footer>
+      <p>Preliminary results on historical validation data used for model tuning. Random expectation uses the observed defect rate.</p>
+      <a href="https://www.kaggle.com/competitions/bosch-production-line-performance/data">Kaggle dataset</a>
+    </footer>
+    <noscript><p>Enable JavaScript to use the inspection simulator.</p></noscript>
+  </main>
+
+  <!-- Counts of actual defects among parts ranked by descending XGBoost score, then ascending part ID.
+       Index i represents inspecting floor(parts × i / 1000) parts. -->
+  <script type="application/json" id="results-data">{"parts":236750,"defects":964,"found":[0,33,56,70,87,106,106,107,107,109,115,117,117,117,121,123,124,128,129,131,132,133,133,134,136,136,139,139,139,141,141,143,145,147,150,151,152,153,154,156,156,157,158,160,163,165,171,172,172,175,176,176,176,176,176,177,179,180,181,183,185,185,185,187,188,191,191,191,193,194,194,194,198,199,199,202,204,205,207,210,213,215,217,217,218,219,219,219,220,221,222,223,225,227,229,230,231,231,232,233,234]}</script>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const results = JSON.parse(byId("results-data").textContent);
+    const slider = byId("budget");
+    const canvas = byId("chart");
+    const context = canvas.getContext("2d");
+    const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+    const decimal = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const styles = getComputedStyle(document.documentElement);
+    const colors = {
+      ink: styles.getPropertyValue("--muted").trim(),
+      model: styles.getPropertyValue("--model").trim(),
+      random: styles.getPropertyValue("--random").trim(),
+      grid: styles.getPropertyValue("--rule").trim(),
+      surface: styles.getPropertyValue("--surface").trim(),
+    };
+
+    const inspectedAt = (index) => Math.floor(results.parts * index / 1000);
+    const expectedAt = (index) => inspectedAt(index) * results.defects / results.parts;
+    const lastIndex = results.found.length - 1;
+    const yStep = 50;
+    const yCeiling = yStep * Math.ceil(Math.max(results.found[lastIndex], expectedAt(lastIndex), 1) / yStep);
+
+    function drawChart(selected) {
+      const { width, height } = canvas.getBoundingClientRect();
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+
+      const box = { left: 36, top: 16, right: width - 18, bottom: height - 50 };
+      const x = (index) => box.left + index / lastIndex * (box.right - box.left);
+      const y = (count) => box.bottom - count / yCeiling * (box.bottom - box.top);
+
+      function line(x1, y1, x2, y2, color, dash = []) {
+        context.beginPath();
+        context.setLineDash(dash);
+        context.strokeStyle = color;
+        context.lineWidth = 1;
+        context.moveTo(x1, y1);
+        context.lineTo(x2, y2);
+        context.stroke();
+        context.setLineDash([]);
+      }
+
+      context.font = "12px system-ui, sans-serif";
+      context.fillStyle = colors.ink;
+      context.textAlign = "right";
+      context.textBaseline = "middle";
+      for (let count = 0; count <= yCeiling; count += yStep) {
+        line(box.left, y(count), box.right, y(count), colors.grid);
+        context.fillText(count, box.left - 9, y(count));
+      }
+      context.textAlign = "center";
+      const xStep = width < 410 ? 50 : 20;
+      for (let index = 0; index <= lastIndex; index += xStep) {
+        context.fillText(index / 10 + "%", x(index), box.bottom + 16);
+      }
+      context.fillText("Share of parts inspected", (box.left + box.right) / 2, height - 11);
+
+      context.beginPath();
+      context.moveTo(x(0), box.bottom);
+      results.found.forEach((value, index) => context.lineTo(x(index), y(value)));
+      context.lineTo(x(lastIndex), box.bottom);
+      context.closePath();
+      context.fillStyle = colors.surface;
+      context.fill();
+
+      function plot(series, color, dash = []) {
+        context.beginPath();
+        context.moveTo(x(0), y(series[0]));
+        series.forEach((value, index) => context.lineTo(x(index), y(value)));
+        context.strokeStyle = color;
+        context.lineWidth = 2.5;
+        context.lineJoin = "round";
+        context.setLineDash(dash);
+        context.stroke();
+        context.setLineDash([]);
+      }
+
+      plot(results.found, colors.model);
+      plot(results.found.map((_, index) => expectedAt(index)), colors.random, [6, 5]);
+      line(x(selected), box.top, x(selected), box.bottom, colors.ink, [3, 5]);
+
+      function point(value, color, radius, fill) {
+        context.beginPath();
+        context.arc(x(selected), y(value), radius, 0, Math.PI * 2);
+        context.fillStyle = fill;
+        context.strokeStyle = color;
+        context.lineWidth = 2;
+        context.fill();
+        context.stroke();
+      }
+
+      point(results.found[selected], colors.model, 5.5, colors.model);
+      point(expectedAt(selected), colors.random, 4, "#fff");
+    }
+
+    function selectedIndex() {
+      return Math.round(slider.valueAsNumber * 10);
+    }
+
+    function update() {
+      const index = selectedIndex();
+      const percent = decimal.format(index / 10) + "%";
+      const inspected = whole.format(inspectedAt(index));
+      const found = results.found[index];
+
+      byId("budget-value").textContent = percent;
+      byId("inspected").textContent = inspected;
+      byId("model-found").textContent = whole.format(found);
+      byId("model-recall").textContent = decimal.format(100 * found / results.defects) + "% of all defects found";
+      byId("random-found").textContent = decimal.format(expectedAt(index));
+      byId("model-missed").textContent = whole.format(results.defects - found);
+      slider.setAttribute("aria-valuetext", percent + ", " + inspected + " parts inspected");
+      drawChart(index);
+    }
+
+    byId("sample-size").textContent = whole.format(results.parts);
+    byId("defect-total").textContent = whole.format(results.defects);
+    slider.addEventListener("input", update);
+    new ResizeObserver(() => drawChart(selectedIndex())).observe(canvas);
+    update();
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[project]
+name = "bosch-fault-detection"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pathlib>=1.0.1",
+    "polars>=2.2.0",
+    "scikit-learn>=1.9.1",
+    "xgboost>=3.4.1",
+]

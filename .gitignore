@@ -1,0 +1,16 @@
+# Data & large artifacts
+data/
+outputs/models/
+outputs/predictions/
+*.parquet
+*.csv
+*.zip
+
+# Python & IDE
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+bosch project explanation aryan mishra.mov
